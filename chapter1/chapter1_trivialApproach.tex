@@ -14,15 +14,15 @@ Art Bibliotheksverwaltung aber so simpel wie möglich.
 
 \section{Ganz klassisch: Entity, Controller, Boundary}
 ECB (\textit{Entity-Controller-Boundary}) ist eines der klassischen Patterns
-das tief in Frameworks wie \textit{Springboot} verankert ist. Es geht 
-wahrscheinlich auf das Buch \textit{Object-oriented Software Engineering: 
+das tief in Frameworks wie \textit{Springboot} verankert ist. Es geht
+wahrscheinlich auf das Buch \textit{Object-oriented Software Engineering:
 A Use Case Driven Approach} \cite{jacobson1993} zurück und beschreibt,
 wie sich ein Softwaresystem funktional zerlegen lässt. Die Idee dabei
-ist einfach. Es gibt eine Modellebene (die \textit{Entities}) in der 
-die Datenobjekte modelliert werden, die (Business-)Logik wird in 
+ist einfach. Es gibt eine Modellebene (die \textit{Entities}) in der
+die Datenobjekte modelliert werden, die (Business-)Logik wird in
 \textit{Controllern} separat gehalten und die Darstellung
 (oder Präsentation) nach aussen erfolgt über die \textit{Boundary}-Schicht.
-In ihrer puren Form hat diese Architektur einige Vorteile. 
+In ihrer puren Form hat diese Architektur einige Vorteile.
 \begin{enumerate}
     \item Die Logik bleibt von der Darstellung getrennt
     \item Die Schichten werden über interfaces voneinander
@@ -40,19 +40,19 @@ sind z.B. so ein Negativbeispiel. Dort manipuliert der Controller z.B. direkt
 die Präsentation und die Daten.
 
 Beginnend mit \textit{Java-EE} und den \textit{Java Beans} hat sich das ECB
-Pattern auch in den Frameworks manifestiert - in leicht abgewandelt und 
+Pattern auch in den Frameworks manifestiert - in leicht abgewandelt und
 erweiterter Form.
 \begin{itemize}[resume]
     \item[\textit{Entity}] Die \textit{Entity Beans} repräsentieren Objekte
-    aus der Domäne und sind gleichzeitig auch die Datentypen der 
+    aus der Domäne und sind gleichzeitig auch die Datentypen der
     Persistenz-Schicht. Über \textit{Object-Relational-Mapping} werden diese
     direkt in die Datenbankschicht serialisiert und deserialisiert.
-    
+
     \item[\textit{Controller}] Die Service-Klassen repräsentieren die
-    Business-Logik und steuern die Persistenzschicht. Entweder über 
+    Business-Logik und steuern die Persistenzschicht. Entweder über
     ausgelagerte Repositories oder direkt über das Framework mittels
     \textit{Entity Manager}. Dabei kommt entweder eine abgewandelte,
-    objektorientierte, SQL-Ähnliche Sprache 
+    objektorientierte, SQL-Ähnliche Sprache
     \textit{Java Persistence Query Language} oder natives SQL zum Einsatz.
 
     \item[\textit{Boundary}] Die Schnittstelle nach aussen wird meist über
@@ -67,23 +67,23 @@ Bevor wir jetzt anfangen an allem herumzunörgeln, bauen wir das einfach mal
 mit Springboot und schauen uns an, was passiert.
 
 Als \textit{Build-Tool} benutzen wir \textit{Maven}, wie im ersten Kapitel
-erklärt. Wem die Einführung zu kurz war, der liest am besten noch das Tutorial 
+erklärt. Wem die Einführung zu kurz war, der liest am besten noch das Tutorial
 ``Maven in 5 Minutes'' \cite{apache2023}. Wer sein Projekt nicht zu Fuss erstellen möchte,
 kann gerne auch auf \texttt{https://start.spring.io} für einen Generator
 zurückgreifen oder die Funktionen seiner IDE benutzen.
-Das entsprechende Repository ist unter den Code-Beispielen unter 
+Das entsprechende Repository ist unter den Code-Beispielen unter
 \texttt{bookstack\_trivial}
-zu finden. Auf oberster Ebene finden wir neben den Maven-Skripten vor allem 
+zu finden. Auf oberster Ebene finden wir neben den Maven-Skripten vor allem
 auch die \textit{pom.xml} - als das zentrale Konfigurationsfile von Maven.
 Das wichtigste für uns sind an diesem Punkt die \textit{Dependencies}.
 Für unser einfaches Beispiel benötigen wir nur ganz wenige Elemente:
 
 \begin{itemize}
-    
+
     \item\texttt{spring-boot-starter-web}: Die Web-Komponente, damit wir einen
     integrierten Webserver bekommen und unsere REST-Interfaces exponieren
     können.
-    \item\texttt{spring-boot-starter-data-jpa}: Der OR-Mapper damit wir eine 
+    \item\texttt{spring-boot-starter-data-jpa}: Der OR-Mapper damit wir eine
     relationale Datenbank als Backend für unsere Persistenzschicht
     verwenden können.
     \item\texttt{h2}: Eine schlanke SQL In-Memory Datenbank, die man gerne zu
@@ -114,7 +114,7 @@ public class BookStack {
 \end{listing}
 
 Listing \ref{lst:SpringbootMain} reicht bereits komplett aus um unseren
-Spring-Kontext zu starten. Da wir \textit{springboot-starter-web} als 
+Spring-Kontext zu starten. Da wir \textit{springboot-starter-web} als
 Abhängigkeit eingefügt haben bleibt unsere Applikation am laufen, auch
 wenn die Main-Methode beendet wird. Im Hintergrund wird für uns bereits
 ein Webserver (\textit{Tomcat} in diesem Fall) gestartet und unsere
@@ -122,7 +122,7 @@ Applikation bereits dort automatisch deployed.
 
 \subsection{Persistenz}
 Beginnen wir im Stack ganz unten mit der Persistenz. Dazu erstellen wir
-eine einfache Java-Klasse mit ein paar Annotationen, wie Listing 
+eine einfache Java-Klasse mit ein paar Annotationen, wie Listing
 \ref{lst:BookClass} zeigt:
 
 \begin{listing}[H]
@@ -147,13 +147,13 @@ SpringBoot zur Laufzeit auswertet und damit Informationen erhält, was
 es mit der Klasse machen soll. \textit{@Entity} bedeutet für Spring
 in diesem Fall, dass Instanzen dieses Objekttyps in eine SQL-Tabelle
 persistiert werden können. Name der Klasse und ihrer Felder werden
-einfach übernommen. Wenn wir das nicht separate konfigurieren 
-wird zuerst ein Default-Mapping benutzt 
+einfach übernommen. Wenn wir das nicht separate konfigurieren
+wird zuerst ein Default-Mapping benutzt
 (\textit{Convention over Configuration}). Wir können alle Namen selbst
-bestimmen. Wenn wir aber nichts tun, würden wir eine Tabelle 
+bestimmen. Wenn wir aber nichts tun, würden wir eine Tabelle
 \texttt{BOOK} mit den Feldern \texttt{ID, TITLE und ISBN} erwarten.
 Mit \texttt{@Id} legen wir den Primärschlüssel fest. Dieser ist somit
-automatisch auch unique aud der DB. Die Annotation 
+automatisch auch unique aud der DB. Die Annotation
 \texttt{@GeneratedValue} legt fest, dass wir Auto-Increment haben möchten.
 Fertig! Mehr müssen wir nicht machen.
 
@@ -177,7 +177,7 @@ spring.h2.console.enabled=true
 
 Wir weisen spring also an die h2 Datenbank in-memory zu
 benutzen. Dass wir kein Passwort gesetzt haben ist ok,
-wie verwenden das momentan nur lokal. Aber Achtung: 
+wie verwenden das momentan nur lokal. Aber Achtung:
 Die Default-Config würde unsere Anwendung zumindest auf
 unserem lokalen Netz nach aussen hin exponieren.
 
@@ -185,11 +185,11 @@ Default-Port ist übrigens 8080, aber auch das wäre in dieser
 Datei konfigurierbar.
 
 Mit \texttt{spring.jpa.hibernate.ddl-auto=update} legen
-wir zudem fest, dass Spring (in diesem Fall spezifisch 
+wir zudem fest, dass Spring (in diesem Fall spezifisch
 Hibernate - der verwendete OR-Mapper) uns auch gleich unsere
 Tabellen anlegt. \texttt{spring.h2.console.enabled=true}
 aktiviert und eine kleine WebApp, mit der wie die Datenbank
-verwalten können. Probieren wir das doch mal, indem wir 
+verwalten können. Probieren wir das doch mal, indem wir
 unseren Server starten. Das können wir entweder über unsere
 Entwicklungsumgebung durch Starten der main-Methode machen
 oder auch über das Terminal mittels:
@@ -202,14 +202,14 @@ $ ./mvnw spring-boot:run
 
 An dieser Stelle auch gleich ein ``Gesetz'' zum sauberen Aufbau
 einer Build-Umgebung:
-\begin{rulebox}[label=rule:comandLine]{Ein Java-Projekt ist 
+\begin{rulebox}[label=rule:comandLine]{Ein Java-Projekt ist
 auch über die Kommandozeile erstell- und ausführbar}
 Saubere Java-Projekte können über ein Text-Terminal erstellt, gestartet
 und getestet werden. Somit bestehen keine spezifischen Abhängigkeiten
 zu Entwicklungsumgebungen.
 \end{rulebox}
 
-Sollte Spring laufen, können wir uns mit einem Browser auf 
+Sollte Spring laufen, können wir uns mit einem Browser auf
 \texttt{http://localhost:8080/h2-console} verbinden und uns einloggen.
 Dabei müssen wir darauf achten, dass die DB-URL jenem String aus dem
 Konfigurationsfile entspricht. Nutzername: sa, Passwort: <leer>.
@@ -241,7 +241,7 @@ nicht um eine Klasse, sondern nur um ein Interface handelt. Wir werden
 das auch gar nicht selber implementieren. Repository-Code ist derart
 vorhersehbar, dass Spring uns eine Implementierung zur Laufzeit erzeugt.
 Da wir \texttt{JpaRepository} erweitern, bekommen wir schon die ganzen
-Standard CRUD-Operaationen wie \texttt{findAll()}, \texttt{findById()}, 
+Standard CRUD-Operaationen wie \texttt{findAll()}, \texttt{findById()},
 \texttt{delete()} und einige weitere.
 Die zusätzlichen Methoden, die wir deklariert haben, folgen einem strikten
 Namensmuster. Aus \texttt{findByTitle} wird Spring selbstständig eine
@@ -251,14 +251,14 @@ an diesem Punkt eine SQL-Injection bereits ausgeschlossen wird. Aber das
 alles bekommen wir nicht zu Gesicht.
 
 \subsection{Business-Logik}
-Natürlich hat die Business-Logik in unserem Trivialbeispiel nicht viel zu 
-bieten. Insofern passt die gesamte Klasse auf wenige Zeilen: 
+Natürlich hat die Business-Logik in unserem Trivialbeispiel nicht viel zu
+bieten. Insofern passt die gesamte Klasse auf wenige Zeilen:
 
 \begin{listing}[H]
 \begin{minted}{java}
 @Service
 public class BookService {
-    
+
     @Autowired
     private BookRespository bookRespository;
 
@@ -295,27 +295,27 @@ public class BookService {
 \label{lst:BookService}
 \end{listing}
 
-Auch wenn Listing \ref{lst:BookService} trivial scheint, 
+Auch wenn Listing \ref{lst:BookService} trivial scheint,
 hier lohnt es sich, ein paar Details
 anzuschauen. Beginnen wir mit \texttt{@Autowired}. Spring bedient sich
-eines Patterns, das als \textit{Inversion of Control} \cite{fowler_2004} 
+eines Patterns, das als \textit{Inversion of Control} \cite{fowler_2004}
 bekannt ist. Kern der Idee ist es nach Möglichkeit nur noch die Interfaces
 anzugeben, aber die Instanziierung dem Container zu überlassen. Somit
-verschwindet die direkte Abhängigkeit und man könnte zu Testzwecken 
+verschwindet die direkte Abhängigkeit und man könnte zu Testzwecken
 auch eine andere Implementierung einspeisen, sofern sie das Interface
 implementiert. Man entkoppelt somit die Schichten.
-\texttt{@Service} ist quasi das Gegenteil davon. Damit deklarieren wir 
+\texttt{@Service} ist quasi das Gegenteil davon. Damit deklarieren wir
 unsere Klasse gegenüber Spring als Komponenten deren Instanz Spring
 verwalten soll und ggf. in ein anderes Objekt (bei uns später) die
 Boundary-Schicht injizieren soll. Die letzte Annotation über die wir
 noch sprechen müssen ist \texttt{@Transactional}. Wie wir schon
 sehen ist die ganze Methode etwas ``magic'' da es so aussieht, als
 würden wir gar nicht in die Datenbank schreiben. Und hier kommt der
-Trick - Entities, die wir aus der Datenbank bezogen haben sind 
+Trick - Entities, die wir aus der Datenbank bezogen haben sind
 aktiv verwaltet. Sobald wir deren Setter aufrufen, werden die Updates
 direkt in die Datenbank geschrieben. Voraussetzung ist dazu, dass wir
-uns noch innerhalb einer laufenden Transaktion befinden. Genau 
-das haben wir mit der Annotation ausgedrückt. Hat alles geklappt, 
+uns noch innerhalb einer laufenden Transaktion befinden. Genau
+das haben wir mit der Annotation ausgedrückt. Hat alles geklappt,
 wird am Methodenende ein \textit{Commit} aufgerufen, anderenfalls
 folgt ein \textit{Rollback}. Ausserhalb des Transaktionskontexts
 werden keine Änderungen meh übernommen.
@@ -323,7 +323,7 @@ werden keine Änderungen meh übernommen.
 \subsection{REST-Interface}
 
 Damit sind wir bereits beim \textit{Boundary Layer} angelangt und schauen
-uns das REST-Interface an. Genau wie bei den anderen Layern lesen wir 
+uns das REST-Interface an. Genau wie bei den anderen Layern lesen wir
 einfach zuerst den Code:
 
 \begin{listing}[H]
@@ -331,7 +331,7 @@ einfach zuerst den Code:
 @RestController
 @RequestMapping("/api/book")
 public class BookControllerREST {
-    
+
     @Autowired
     private BookService bookService;
 
@@ -363,18 +363,18 @@ public class BookControllerREST {
 Auch in diesem Beispiel wird alles über Annotation und Konventionen gesteuert.
 \texttt{@RestController} legt fest, dass diese Klasse REST-Antfragen
 entgegennehmen kann. mit \texttt{@RequestMapping} wird ein golbaler
-Präfix-Pfad festgelegt, die hinteren Pfaddteile werden durch die 
+Präfix-Pfad festgelegt, die hinteren Pfaddteile werden durch die
 Methodenannotationen vervollständigt. Zur Demonstration habe ich in diesem
 Beispiel alle \textit{HTTP-Verben} - also \texttt{GET}, \texttt{PUT},
 \texttt{POST} und \texttt{DELETE} verdrahtet. Mit \texttt{@PathVariable}
 sehen wir auch schön, wie wir mit dynamischen Pfaden umgehen können.
 
 \subsection{Erste Inbetriebnahme}
-Sobald wir unsere Spring-Applikation gestartet haben, können wir das 
+Sobald wir unsere Spring-Applikation gestartet haben, können wir das
 Gesamtkonstrukt ``testen''. Testen in Anführungszeichen, da wir hier
 mehr um ein herumprobieren sprechen als über wirkliche Tests im Sinne
 von Softwaretests. Das machen wir später. Zwar haben wir kein
-Frontend aber wir können unser REST-Interface auch einfach mit 
+Frontend aber wir können unser REST-Interface auch einfach mit
 \texttt{curl} ansprechen. Das ist für alle Betriebssysteme verfügbar und
 gehört schlicht zur Standardausstattung, wenn man irgendetwas mit dem
 HTTP-Protokoll entwickelt. Wer unbedingt möchte, kann auch komplexere
@@ -385,7 +385,7 @@ Also probieren wir unseren ersten Request:
 
 \begin{terminalbox}
     \begin{verbatim}
-$ curl localhost:8080/api/book 
+$ curl localhost:8080/api/book
 []
     \end{verbatim}
 \end{terminalbox}
@@ -449,8 +449,8 @@ einfach nur gezielt an die Service-Schicht weiter. Also sind wir jetzt fertig
 und können so in ein grosses Projekt einsteigen? Na ja ... können vielleicht
 schon aber gut ist das aus Architektursicht eigentlich nicht wirklich.
 
-Kein Wunder - bereits Albert Einstein soll ja \textit{``Everything should be 
-as simple as possible, but not simpler.''} gesagt haben. Und genau das ist es. 
+Kein Wunder - bereits Albert Einstein soll ja \textit{``Everything should be
+as simple as possible, but not simpler.''} gesagt haben. Und genau das ist es.
 Es ist zu simpel. Mindestens folgende funktionale Probleme haben wir
 erzeugt:
 
@@ -476,7 +476,7 @@ Zudem haben wir auch Architektur-Probleme:
     Repository mit \textit{@Autowired} injecten müsste sogar der ganze
     Spring-Kontext laufen. Das ist dann schon eher ein Integrationstest.
     \item Unser Datenmodell ist Abhängig vom der JPA. Wir sind auf immer
-    und ewig an eine relationale Datenbank gebunden. Falls wir das 
+    und ewig an eine relationale Datenbank gebunden. Falls wir das
     umstellen wollten, müssten wir den ganzen Layer austauschen.
     \item In diesem Trivialbeispiel nicht wirklich sichtbar aber oftmals
     muss man sich nach einer bestehenden Tabellenstruktur richten. Das heisst
@@ -507,9 +507,9 @@ und einfach unsere Domäne modellieren. Ohne Abhängigkeiten und ohne
 Rücksicht auf irgendetwas. Und wir fordern noch etwas - \textit{immutability}.
 Immutable Objects können nicht verändert werden. Sie entstehen durch
 Aufruf des Konstruktors und werden (zumindest in Java) durch den
-Garbage-Collector beseitigt. Das heisst auch dass alle Validierungen, 
+Garbage-Collector beseitigt. Das heisst auch dass alle Validierungen,
 die wir im Konstruktor vornehmen dadurch zu echten \textit{Invarianten}
-werden, die immer gelten. Jede Instanz eines Domänenobjekts ist zu 
+werden, die immer gelten. Jede Instanz eines Domänenobjekts ist zu
 jedem Zeitpunkt valid. Probieren wir das für unser Bücherverzeichnis.
 
 
@@ -548,7 +548,7 @@ public record Book(
 \label{lst:BookImmutable}
 \end{listing}
 
-Anstelle einer Klasse, nutzen wir im Listing \ref{lst:BookImmutable} 
+Anstelle einer Klasse, nutzen wir im Listing \ref{lst:BookImmutable}
 direkt den Typ \texttt{record}. Damit
 bringen wir zum Ausdruck dass wir hier keine Klasse im herkömmlichen
 Sinne haben sondern eher ein Value-Object. Sowohl \texttt{title} als auch
@@ -556,11 +556,11 @@ Sinne haben sondern eher ein Value-Object. Sowohl \texttt{title} als auch
 \texttt{public Book {...}} ist der Schluss des Konstruktors. Hier können
 wir die Datenfelder auch noch beschreiben und verändern. Und validieren!
 Sollte etwas nicht konform sein, werfen wir eine Exception und das Objet
-wird gar nicht erst erzeugt. Bei so einem einfachen Datentyp könnte 
+wird gar nicht erst erzeugt. Bei so einem einfachen Datentyp könnte
 man das zwar wirklich so machen aber schöner wäre es die Domäne wirklich
-sauber auszumodellieren. Ein Buch hat eben keinen String mit Namen Titel - 
+sauber auszumodellieren. Ein Buch hat eben keinen String mit Namen Titel -
 es hat einfach einen Titel. Und eine ISBN. Auch im Normalem Sprachgebrauch
-sind das eigentlich eigene Typen. Zerlegt wird das noch stringenter. An 
+sind das eigentlich eigene Typen. Zerlegt wird das noch stringenter. An
 dieser Stelle zeige ich nur die Titel-Klasse. Die Isbn-Klasse sieht analog
 dazu aus und kann im Sourcecode nachgeschaut werden.
 
@@ -569,7 +569,7 @@ dazu aus und kann im Sourcecode nachgeschaut werden.
 public record Title(
         String text
 ) {
-    
+
     public static final Pattern PATTERN = Pattern.compile(
         "^[\\p{L}0-9 .,:;!?()'\"-]+$");
 
@@ -589,13 +589,13 @@ public record Title(
 \label{lst:TitleClass}
 \end{listing}
 
-Mehr Kapselung wie in Listing \ref{lst:TitleClass} ist praktisch nicht zu 
-bekommen. Die Funktionalität der Klasse wurde auf ihren minimalen Bereich 
-verkleinert. Alles, was man zu einem Buchtitel als Typ sagen kann wird hier 
-ausgedrückt. An diesem  Punkt habe ich dem Domain-Model auch noch eine 
+Mehr Kapselung wie in Listing \ref{lst:TitleClass} ist praktisch nicht zu
+bekommen. Die Funktionalität der Klasse wurde auf ihren minimalen Bereich
+verkleinert. Alles, was man zu einem Buchtitel als Typ sagen kann wird hier
+ausgedrückt. An diesem  Punkt habe ich dem Domain-Model auch noch eine
 einen Exception-Typ \texttt{DomainValidationException} hinzugefügt.
-Dieser erbt von  \texttt{RuntimeException} und bringt den Unterschied 
-zwischen einem grundsätzlich nichterlaubten Argument 
+Dieser erbt von  \texttt{RuntimeException} und bringt den Unterschied
+zwischen einem grundsätzlich nichterlaubten Argument
 (wie z.B. \texttt{null}) und einem in dieser Domäne nicht validierbarem
 Inhalt zum Ausdruck. Aber das ist nicht unbedingt verpflichtend.
 
@@ -617,9 +617,9 @@ public record Book(
 \label{lst:BookClass}
 \end{listing}
 
-Das Buch selbst (Listing \ref{lst:BookClass}) wird damit noch einfacher. 
+Das Buch selbst (Listing \ref{lst:BookClass}) wird damit noch einfacher.
 Es verbleiben nur noch die Null-Checks. Das prüft zwar eine technische
-Gegebenheit, ist aber dennoch fachlich motiviert. Eine Instanz von 
+Gegebenheit, ist aber dennoch fachlich motiviert. Eine Instanz von
 \texttt{Book} ist nur dann gültig, wenn sie auch einen
 gültigen Titel und eine gültige ISBN besitzt. Jetzt bekommt man schnell
 das Gefühl, dass dieser Ansatz sehr viele Klassen erzeugt. Das stimmt aber
@@ -629,11 +629,11 @@ weiteren ``Regel'':
 
 \begin{rulebox}[label=rule:numberOfClasses]{Die Qualität einer Codebase
     hängt nicht von der Mange an Klassen ab}
-Wir optimieren unsere Codebase nicht nach einer minimalen Anzahl von 
+Wir optimieren unsere Codebase nicht nach einer minimalen Anzahl von
 Dateien sondern nach Ausdrucksstärke, Lesbarkeit und Verständlichkeit.
 \end{rulebox}
 
-Mit unserem Ansatz gewinnen wir nicht nur Ausdrucksstärke in unseren 
+Mit unserem Ansatz gewinnen wir nicht nur Ausdrucksstärke in unseren
 Klassen sondern auch der aufrufende Code wird dadurch transparenter:
 
 \begin{listing}[H]
@@ -656,7 +656,7 @@ Aber nun kommt der wirkliche Vorteil: Testbarkeit ohne Abhängigkeiten!
 
 Was wir an diesem Punkt testen wollen, ist völlig klar - natürlich die
 Validierungskriterien. Das sind einfache Unit-Tests auf der Ebene der
-einzelnen Typen. 
+einzelnen Typen.
 
 \begin{listing}[H]
 \begin{minted}{java}
@@ -717,7 +717,7 @@ Domain-Klassen könnten sie das gar nicht (da immutable) aber auch generell
 sonst nicht. Damit ist auch sämtlicher I/O verboten, was z.B. Datenbankzugriffe
 aber auch selbst Logging einschlisst. Das können wir natürlich nur garantieren,
 wenn wir auf diesem Layer geschlossen sind und nur unseren eigenen Code
-benutzen. Aufrufe in andere Packages sind damit untersagt - von Java 
+benutzen. Aufrufe in andere Packages sind damit untersagt - von Java
 Standadfunktionalität mal abgesehen.
 
 \begin{rulebox}[label=rule:pureDomain]
@@ -733,9 +733,9 @@ nur auf das Domänenobjekt selbst bezieht. Übergeordnete Funktionen sollten
 in \textit{Services} ausgelagert werden. Machen wir dazu ein Beispiel, auch
 wenn es in diesem einfachen Kontext vielleicht etwas gesucht klingt.
 Nehmen wir an, wir möchten fälschlicherweise doppelt erfasste Bücher
-identifizieren. Treffen wir dazu die fachliche Entscheidung, dass ein 
+identifizieren. Treffen wir dazu die fachliche Entscheidung, dass ein
 Buch dann als doppelt identifiziert wird, wenn es den gleichen Titel
-aufweist. Man könnte das wie in Listing \ref{lst:deduplicate} gezeigt 
+aufweist. Man könnte das wie in Listing \ref{lst:deduplicate} gezeigt
 implementieren:
 
 \begin{listing}[H]
@@ -747,7 +747,7 @@ public final class DeduplicateBooks {
                     Collectors.toMap(
                         Book::title,
                         Function.identity(),
-                        (a, b) -> a,        
+                        (a, b) -> a,
                         LinkedHashMap::new),
                     m -> List.copyOf(m.values())));
     }
@@ -760,7 +760,7 @@ public final class DeduplicateBooks {
 Das mag auf den ersten Blick etwas unkonventionell erscheinen, ist aber
 modernes Java. Collectors ind von \texttt{java.util}. Was wir hier
 machen ist unsere Liste in eine Map abzubilden, wobei wir den Titel
-als Schlüssel und das Book-Objekt direkt als Wert 
+als Schlüssel und das Book-Objekt direkt als Wert
 (\texttt{Functions.identity()}) für den Eintrag verwenden. Bei doppelten
 Einträgen gewinnt immer der Erste \texttt{(a,b)->a}. Am Schluss wird
 aus den Werten der (nun duplikatfreien Map) wieder eine Liste erzeugt
@@ -768,7 +768,7 @@ und zurückgegeben. Mit \texttt{List.copyOf(...} erzeugen wir uns
 übrigens wieder eine immutable List so dass unsere Forderung nach
 immutable Objects auch hier erhalten bleibt.
 
-Und natürlich schreiben wir auch hierfür einen kompakten Unit-Test 
+Und natürlich schreiben wir auch hierfür einen kompakten Unit-Test
 (Listing \ref{lst:deduplicateTest}):
 
 \begin{listing}[H]
@@ -827,13 +827,13 @@ Damit ist die Entwicklung unseres Domain-Layers abgeschlossen.
 \section{Von Waben und Zwiebeln: Hexagonal- und Onion- Architektur}
 Bevor wir weitermachen müssen wir kurz einen Blick auf die Gesamtarchitektur
 werfen. Schliesslich wollen wir ja wissen, wo uns die Reise hinführen soll.
-Was wir am Schluss bauen wollen folgt der Idee einer 
+Was wir am Schluss bauen wollen folgt der Idee einer
 \textit{Hexagonal Architecture} und darin enthalten auch die Idee der
 \textit{Onion Architecture}.
 
 \subsection{Hexagonal Architecture}
 
-Fangen wir bei der hexagonalen Architektur an, dessen Konzept wirklich von 
+Fangen wir bei der hexagonalen Architektur an, dessen Konzept wirklich von
 der ersten Sekunde an überzuegt - leider vom Namen abgesehen. Weder hat das
 Ding sechs Seiten noch sechs ecken noch sonst irgendetwas mit Geometrie zu tun.
 Dem Internet nach gefiel dem Autor die Form weil es an Waben erinnere. So oder
@@ -854,25 +854,25 @@ dann über sogenannte \textit{Adapter}, die von aussen an unser Hexagon
 zwischen \textit{driving ports} und \textit{driven ports} \cite{cockburn_2024}.
 Die einen ``treiben'' unser Hexagon an (also alle Anfragen von aussen), die
 Anderen werden von unserem Hexagon aus ``angetrieben'' (z.B. die Datenbank-
-Schnittstelle). \textit{Adapters} sind aussen und stellen die technische 
+Schnittstelle). \textit{Adapters} sind aussen und stellen die technische
 Umsetzung unserer fachlichen Anforderungen der \textit{driven ports} dar.
 Oder es sind Komponenten, die uns mit der Aussenwelt verbinden und uns
 aufrufen. In Adaptern passiert der gesamte I/O. Dinge wie das REST-Interface,
-die Datenbankanbindung Zugriff auf das Dateisystem, das passiert alles 
+die Datenbankanbindung Zugriff auf das Dateisystem, das passiert alles
 nur ausserhalb in den Adaptern. Die Implementierung der \textit{driving ports}
-(also die direkte Umsetzung der Use-Cases) passiert innerhlb unseres 
+(also die direkte Umsetzung der Use-Cases) passiert innerhlb unseres
 Hexagons. Um hier keine Doppeldeutigkeit zu erzeugen nennen wir diese
 nicht wie von Cockburn vorgesehen \textit{Interactors} sondern schlicht
-\textit{Services}. Cockburn beschreibt 
+\textit{Services}. Cockburn beschreibt
 noch sogenannte \textit{Configurers} die dann die konkreten Implementierungen
 an der richtigen Stelle dem System zuführen. Das müssen wir jedoch nicht
 implementieren, da uns Springboot genau diese Funktionalität bereits zur
 Verfügung stellt.
 
 Bevor das jetzt zu verwirrend wird - einigen wir uns darauf, dass die Ports,
-die unser Hexagon treiben nichts anderes als die Sammlung aller 
+die unser Hexagon treiben nichts anderes als die Sammlung aller
 \textit{Usecases} sind, die wir mit unserer Entwicklung bedienen wollen. An
-der Granularität diese Abbildung herrscht allerdings keine Einigkeit. Während 
+der Granularität diese Abbildung herrscht allerdings keine Einigkeit. Während
 Cockburn alle Usecases eines Actors zusammenfassen würde und dann quasi
 einen Port pro Actor abieten würde, sehen das die Verfechter von
 \textit{Clean Architecture} oder \textit{Domain Driven Design} entwas enger
@@ -881,12 +881,12 @@ Letztlich ist das wohl Geschmacksache - in unserer Umsetzung in Java wäre
 das letztlich nur die Frage, ob eine oder mehrere Methoden pro Interface
 deklariert werden. Sonst ändert sich nichts. Der Vorteil ist auch hier
 Lesbarkeit. Wenn ein Usecase pro Interface definiert ist, und man die
-Interfaces halbwegs intelligent benennt, dann sieht man bereits der 
+Interfaces halbwegs intelligent benennt, dann sieht man bereits der
 Deklaration der Klasse an, welche Usecases hier bedient werden. Und wieder
 ist man der Idee, dass der Code die Dokumentation ist ein Stück näher gekommen.
 Wir machen das auch für uns jetzt erst mal so.
 
-Noch eine Randbemerkung zu unserem seiteneffektfreien, immutable und rein 
+Noch eine Randbemerkung zu unserem seiteneffektfreien, immutable und rein
 funktional operierenden Domänenkern. Das kommt übrigens nicht von der
 Hexagonal Architecture sondern von einem anderen Pattern: \textit{Functional
 Core and Imperative Shell}.
@@ -899,22 +899,22 @@ der (wie wir selbst gesehen haben für exzellente Testbarkeit sorgt) und
 nebenbei auch viele Probleme der Threadsicherheit löst. Um damit ein reales
 System zu bauen wird erst später (ausserhalb dieses Kerns) I/O erlaubt.
 Das ist 1:1 kompatibel mit dem Ansatz der hexagonalen Architektur. I/O
-wird dabei sogar ganz nach aussen - also auf ausserhalb des Hxagons verschoben. 
+wird dabei sogar ganz nach aussen - also auf ausserhalb des Hxagons verschoben.
 
 \subsection{Onion Architecture}
 Der letzte Architekturbaustein ist die Onion-Architektur. Da muss ich gar
 nicht mehr viel dazu sagen, denn diese haben wir bereits vollständig erreicht.
 Wit haben bereits eine ganz saubere Schichtentrennung und darüber hinaus
-auch eine klare Abhängigkeitshierarchie. Das Domänen-Modell ist unabhängig 
+auch eine klare Abhängigkeitshierarchie. Das Domänen-Modell ist unabhängig
 von allem, die Domänen-Services nur von Domänen-Modell. Der Applikationsring
 nur von der Domäne. Und alles aussen nur von der Domäne und den Ports.
 Es gibt keine einzige Abhängigkeit die in Richtung Aussen zeigen würde.
 Und genau das macht den Ansatz so leistungsfähig.
 
-Zusammengefasst bekommt unsere Gesamtarchitektur damit das folgende Bild 
+Zusammengefasst bekommt unsere Gesamtarchitektur damit das folgende Bild
 (Abbildung \ref{fig:architecture}). Wie wir sehen, steht unser fachlicher Kern
 im Inneren des Hexagons. Dort sind die eben besprochenen \textit{immutable}
-Elemente zusammen mit einer technologiefreien Implementierung der 
+Elemente zusammen mit einer technologiefreien Implementierung der
 Usecases. Auf dieser Ebene müssen die Funktionen nicht mehr Seiteneffekt-
 aber zumindest technologiefrei sein. Es wird orchestriert aber alles was
 nicht zum Domänenkern gehört wird über Interfaces abgetrennt. Das sind die
@@ -930,8 +930,8 @@ Architekturansätze, die wir angeschaut haben sinnvoll kombiniert werden.
 \end{figure}
 
 \section{Die Applikationsschicht}
-Am einfachsten verständlich werden diese Architekturkonzepte, wenn man 
-sie im Code anwendet. Beginnen wir mit der Definition der Usecases. 
+Am einfachsten verständlich werden diese Architekturkonzepte, wenn man
+sie im Code anwendet. Beginnen wir mit der Definition der Usecases.
 Auch hier ist der Code gleich wieder die Dokumentation. Endlich haben
 wir damit auch ein Architekturpattern gefunden in dem sich die Usecases
 wirklich auch im Code widerspiegeln. Somit wird die Dokumentation nicht
@@ -985,23 +985,23 @@ public class QueryBooksService implements ListAllBooksUseCase, LookupBookUseCase
     public Optional<Book> lookupIsbn(Isbn isbn) {
         return findBook.findBy(isbn);
     }
-    
+
 }
 \end{minted}
 \caption{Implementierung der ListAll- und Lookup Usecases}
 \label{lst:lookupUseCase}
 \end{listing}
 
-Zugegeben, listing \ref{lst:lookupUseCase} sieht leer und redundant aus. 
-Die Anfragen werden einfach durchgereicht. Das liegt aber mehr an der 
+Zugegeben, listing \ref{lst:lookupUseCase} sieht leer und redundant aus.
+Die Anfragen werden einfach durchgereicht. Das liegt aber mehr an der
 Trivialität unserer Applikation als an der Architektur. Aber ist das nicht
-grossartig, wie sich die erste Zeile bereits liest? Da steht ja fast in 
+grossartig, wie sich die erste Zeile bereits liest? Da steht ja fast in
 lesbarem Englisch "Die Klasse QueryBooksService implementiert die beiden
 Usecases ListAllBooks und LookupBook". Mehr müssen wir gar nicht wissen.
 
 Was wir noch nicht besprochen haben ist, wo die BookPersistence auf einmal
 herkommt. Hier kommen die \textit{driving ports} oder \textit{out ports} ins
-Spiel. Da wir uns noch innerhalb unseres Hexagons befinden dürfen wir uns 
+Spiel. Da wir uns noch innerhalb unseres Hexagons befinden dürfen wir uns
 noch nicht auf eine spezielle Implementierung festlegen - insofern ist das
 ebenfalls ein Interface (Listing \ref{lst:bookPersistence}).
 
@@ -1053,11 +1053,11 @@ public final class RegisterBookService implements RegisterBookUseCase {
 Man beachte das \textit{@Sercive} über der Klasse. Das wäre eigentlich von der
 Architektur her verboten, denn es stellt eine technische Abhängigkeit der
 Klasse zu Spring her. Wenn man das sinnvoll argumentieren kann, dann lohnt
-sich zuweilen ein gewisser Pragmatismus. So auch in diesem Fall. 
+sich zuweilen ein gewisser Pragmatismus. So auch in diesem Fall.
 \textit{@Sercive}\ ändert nichts am Verhalten der Komponente und könnte bei der
-Portierung einfach gelöscht werden. Bei den Tests haben wir alleine schon 
+Portierung einfach gelöscht werden. Bei den Tests haben wir alleine schon
 wegen den späteren Integrations- und Systemtests die Abhängigkeiten zu Spring
-auf Projektebene(!) ohnehin. Insofern ändert sich rein gar nichts und wir 
+auf Projektebene(!) ohnehin. Insofern ändert sich rein gar nichts und wir
 ersparen uns dabei das redundante erstellen von den \textit{Configurers}.
 Spring beherrscht Dependency-Injection bereits in nahezu Perfektion.
 
@@ -1074,7 +1074,7 @@ funktionieren völlig analog zu Listing \ref{lst:RegisterBookUseCaseTest}.
 \begin{listing}[H]
 \begin{minted}{java}
 public class RegisterBookUseCaseTest {
-    
+
     private static BookPersistence bookPersistence;
     private static RegisterBookUseCase usecase;
 
@@ -1113,7 +1113,7 @@ public class RegisterBookUseCaseTest {
 \end{listing}
 
 Damit der Test laufen kann benötigen wir ein funktionierendes Repsoitory.
-Man hätte die echte Datenbank nehmen können - aber dann würde es wieder 
+Man hätte die echte Datenbank nehmen können - aber dann würde es wieder
 zu einem Integrationstest. Allerdings ist unsere Persistenzschicht derart
 einfach, dass man sich einfach eine In-Memory-Implementierung schreiben kann:
 
@@ -1145,8 +1145,8 @@ public final class InMemoryBookPersistenceAdapter
 \label{lst:InMemoryBookPersistenceAdapter}
 \end{listing}
 
-Mehr als in Listing \ref{lst:InMemoryBookPersistenceAdapter} braucht es gar 
-nicht, damit wir testen können. 
+Mehr als in Listing \ref{lst:InMemoryBookPersistenceAdapter} braucht es gar
+nicht, damit wir testen können.
 Somit sind wir fertig und fügen dem Projekt auf dieser Schicht folgende
 Files hinzu:
 
@@ -1172,13 +1172,13 @@ Files hinzu:
 .3 RegisterBookUseCase.java/.
 }%
 
-Somit ist unser Applikationskern fertig. Mit 25 Java-Files und 685 Zeilen 
-Code haben wir einen sehr sauberen Applikationskern erstellt, dessen 3 
+Somit ist unser Applikationskern fertig. Mit 25 Java-Files und 685 Zeilen
+Code haben wir einen sehr sauberen Applikationskern erstellt, dessen 3
 Usecases mit 16 Tests überprüft wurden. Das ist natürlich ein grosser Schritt
-von den 137 Zeilen des trivialen Codes, der zudem noch die ganze REST- und 
+von den 137 Zeilen des trivialen Codes, der zudem noch die ganze REST- und
 Persistenzanbindung enthielt. Das ist jedoch genau der Preis, den man in Bezug
 auf architektonische Excellenz und sauberen Tests bezahlt. Anzahl von Zeilen
-Code waren eben noch nie ein guter Prädiktor für die Qualität oder der 
+Code waren eben noch nie ein guter Prädiktor für die Qualität oder der
 Verständlichkeit einer Software. Aber nun wollen wir den Rest der Applikation
 noch vervollständigen.
 
@@ -1190,8 +1190,8 @@ implementiert.
 
 \subsection{Persistence Adapter mit JPA}
 
-Der Auftrag ist klar - wir müssen lediglich das Interface BookPersitance aus 
-Listing \ref{lst:bookPersistence} implementieren. Das werden wir ziemlich 
+Der Auftrag ist klar - wir müssen lediglich das Interface BookPersitance aus
+Listing \ref{lst:bookPersistence} implementieren. Das werden wir ziemlich
 Analog zu dem Code aus dem trivialen Beispiel umsetzen.
 
 \begin{listing}[H]
@@ -1221,9 +1221,9 @@ Fall leer ist, da wir mit der Standard-Funktionalität auskommen.
 
 \begin{listing}[H]
 \begin{minted}{java}
-public interface BookRepository extends 
+public interface BookRepository extends
     JpaRepository<BookEntity, String> {
-    
+
 }
 \end{minted}
 \caption{Leeres BookRepository nur mit JPARepository Standardfunktionen}
@@ -1291,7 +1291,7 @@ benutzt müssen wir zwischen diesen beiden Repräsentationen umwandeln.
 Hier sei angemerkt, dass die Umwandlung \texttt{toDomain} bereits
 die volle Validierung vornimmt. Wir erinnern uns - ein invalides
 Domänenobjekt ist nicht intanziierbar. In gegenrichtung können wir
-uns darauf verlassen, dass wir keine invaliden Objekte an die 
+uns darauf verlassen, dass wir keine invaliden Objekte an die
 Datenbank liefern, da bereits das Interface an die Persistenz
 nur über Domänenobjekte definiert wurde. Somit können wir an dieser
 Stelle auf weitere Checks verzichten und sind fertig.
@@ -1302,7 +1302,7 @@ mittels eines Ports und eines Adapters implementieren.
 
 \subsection{REST Adapter mit Springboot-web}
 
-Um das Ganze an die Aussenwelt anzubinden müssen wir eine Komponente 
+Um das Ganze an die Aussenwelt anzubinden müssen wir eine Komponente
 (einen \textit{Adapter}) schreiben, der unsere \textit{driven ports}
 entsprechend ansteuert.
 
@@ -1311,11 +1311,11 @@ entsprechend ansteuert.
 @RestController
 @RequestMapping("/api/books")
 public class BookController {
-    
+
     private final RegisterBookUseCase registerBookUseCase;
     private final ListAllBooksUseCase listAllBooksUseCase;
     private final LookupBookUseCase lookupBookUseCase;
-    
+
     BookController(
             RegisterBookUseCase registerBook,
             ListAllBooksUseCase listAllBooksUseCase,
@@ -1346,13 +1346,13 @@ public class BookController {
 Auch in Listing \ref{lst:BookController} ist die Verwendung der Usecases
 erneut sehr schön zu sehen und im Wortlaut zu verstehen. Dieser Controller
 steuert die Usecases \textit{RegisterBook}, \textit{ListAllBooks} und
-\textit{LookupBook} an. Perfekt - wir wissen sofort um was es geht. An 
+\textit{LookupBook} an. Perfekt - wir wissen sofort um was es geht. An
 dieser Aussenschnittstelle endet auch unsere Domäne. Es wäre ein Zufall,
 wenn unsere Aussenwelt die Formate unsere Domäne so 1:1 verwenden könnte.
 Daher setzen wir \textit{Data-Transfer-Objects} - oder kurz \textit{DTOs}
 ein um den Datenaustausch nach aussen zu beschreiben. Da unser Beispiel
 inhaltlich trivial ist, gibt es hier wirklich ein 1:1-Mapping, ausser bei den
-Datentypen. Wir bekommen Strings und lifern ein BookDTO 
+Datentypen. Wir bekommen Strings und lifern ein BookDTO
 (Listing \ref{lst:BookDTO}) als record mit Strings
 für die Felder. Bei komplexeren Anforderungen ist es auch üblich nach
 RequestDTOs und ResponseDTOs zu unterscheiden. So wie es halt von den
@@ -1374,7 +1374,7 @@ public record BookDto (
 
 Zudem legen wir noch eine Konfigurationsklasse an, damit Spring die Exceptions
 aus unserem Domain-Model richtig behandelt. In diesem Fall wollen wir nicht
-\texttt{500 Internal Server Error} zurückgeben sondern lieber 
+\texttt{500 Internal Server Error} zurückgeben sondern lieber
 \texttt{400 Bad Request} und den Text der Exception als Content zurückliefern.
 Ob man so transparent sein möchte ist vor allem eine Securityentscheidung.
 Wir machen das einfach mal.
@@ -1385,7 +1385,7 @@ Wir machen das einfach mal.
 public class RestExceptionHandler {
 
     @ExceptionHandler({
-        IllegalArgumentException.class,  
+        IllegalArgumentException.class,
         DomainValidationException.class})
     public ResponseEntity<String> handleBadRequestExceptions(RuntimeException ex) {
         return ResponseEntity
@@ -1410,7 +1410,7 @@ und die Domäne haben wir ja bereits ausführlich getestet.
 @SpringBootTest
 @Transactional
 public class JpaBookPersistenceAdapterTest {
-    
+
     @Autowired
     JpaBookPersistenceAdapter adapter;
 
@@ -1435,10 +1435,10 @@ Integrationstest bewerkstelligen können. Mit \texttt{@SpringBootTest} und
 \texttt{@Transactional} starten wir den Springboot-Context und sorgen
 dafür dass unsere Testdaten nicht final in die Datenbank geschrieben werden.
 Es erfolgt ein \textit{Rollback} am Ende der Testmethode.
-Das wäre bei unserer In-Memory-H2-Datenbank zwar unwichtig aber es ist am 
+Das wäre bei unserer In-Memory-H2-Datenbank zwar unwichtig aber es ist am
 saubersten das gleich so zu spezifizieren.
 
-Final testen wir nun noch unseren REST-Adapter (Listing \ref{}).
+Final testen wir nun noch unseren REST-Adapter (Listing \ref{lst:BookController}).
 
 \begin{listing}[H]
 \begin{minted}{java}
@@ -1495,7 +1495,7 @@ class BookControllerTest {
 \end{listing}
 
 Damit ist aus Sicht der Entwicklungs- und Testarbeit am Backend alles getan.
-In der Aussenschicht um unser Hexagon herum haben wir folgende Dateien dem 
+In der Aussenschicht um unser Hexagon herum haben wir folgende Dateien dem
 Projekt hinzugefügt:
 
 \dirtree{%
@@ -1521,46 +1521,46 @@ Projekt hinzugefügt:
 .5 JpaBookPersistenceAdapterTest.java/.
 }%
 
-Damit ist das Backend final fertig. Mit 808 Zeilen Code und total 19 
-Tests haben wir eine saubere, zukunftssichere sehr verständliche 
+Damit ist das Backend final fertig. Mit 808 Zeilen Code und total 19
+Tests haben wir eine saubere, zukunftssichere sehr verständliche
 Architektur umgesetzt.
 
 \section{Diskussion des Ansatzes}
 Natürlich muss man das immer relativieren. Der Ansatz ist für sehr kleine
 Projekte sicher ein ``overkill'' und selbst bei grösseren Unterfangen nicht
 immer notwendig. Wenn man sich sehr sicher ist, dass der verwendete
-Technologiestack sich nicht mehr ändert (also dass man z.B. von 
+Technologiestack sich nicht mehr ändert (also dass man z.B. von
 Springboot und einer relationalen Datenbank nicht abweicht) kann man auch
 bewusst eine Abhängigkeit in Kauf nehmen. Ebenso, was den funktionalen Kern
-angeht. Es ist eine (zugegeben extrem saubere) Möglichkeit eine 
+angeht. Es ist eine (zugegeben extrem saubere) Möglichkeit eine
 Domäne in Code abzubilden. Aber wir wissen ja aus unzähligen Projekten davor,
-dass es noch viele weitere gute Möglichkeiten gibt dies zu tun. 
+dass es noch viele weitere gute Möglichkeiten gibt dies zu tun.
 Die Lösung, die wir hier angeschaut haben bringt klar mehr Komplexität. Das ist
-erst mal schlecht - es kommt jedoch darauf an, welche Form von Komplexität man 
+erst mal schlecht - es kommt jedoch darauf an, welche Form von Komplexität man
 anhäuft (\textit{incidental} vs. \textit{accidental} \textit{complexity}).
 Gegen \textit{incidental complexity} kann man nicht viel machen - die passiert
 einfach, oder liegt einfach vor. Wenn die modellierte Domäne komplex ist, wird
-das automatisch auch komplexeren Code nach sich ziehen (oder zumindest mehr 
+das automatisch auch komplexeren Code nach sich ziehen (oder zumindest mehr
 Code). Wer jetzt denkt, dass
-das Domänenmodell in unserem naiven Code den Sachverhalt viel weniger Komplex 
-abbilden konnte, der irrt insofern, als dass das Modell es verpasst hat die 
-Komplexität überhaupt abzubilden. Im Endeffekt ist das noch schlimmer - 
-erforderliche Komplexität die in Code und Tests ignoriert wird. Das ist 
+das Domänenmodell in unserem naiven Code den Sachverhalt viel weniger Komplex
+abbilden konnte, der irrt insofern, als dass das Modell es verpasst hat die
+Komplexität überhaupt abzubilden. Im Endeffekt ist das noch schlimmer -
+erforderliche Komplexität die in Code und Tests ignoriert wird. Das ist
 natürlich ein Problem denn so entsteht fehlerhafte Software. Durch fehlende
 Validierung und ein Modell, dass inkonsistente und falsche Repräsentationen
 erlaubt entstehen auch schnell echte Sicherheitsprobleme. So oder so, die
 Domäne muss schon adäquat abgebildet werden.
-Anders sieht es bei der Zwiebel-, hexagonalen oder Ports und Adapter- 
+Anders sieht es bei der Zwiebel-, hexagonalen oder Ports und Adapter-
 Architektur aus. Je nach Betrachtungsweise ist diese Zerlegung und Abstraktion
 genau nicht von der Domäne vorgegeben und motiviert. Das ist allein unsere
-Entscheidung, die wir aus Gründen der Testbarkeit, wiederverwendbarkeit, 
+Entscheidung, die wir aus Gründen der Testbarkeit, wiederverwendbarkeit,
 Flexibilität der Technologie oder einfach nur zur Aufteilung der Bereiche in
-in grossen Teams treffen. Passiert das unüberlegt, dann baut man 
+in grossen Teams treffen. Passiert das unüberlegt, dann baut man
 \textit{accidential complexity} auf. Unnötig Komplexität anzuhäufen ist so wie
 sonst im Leben Risiken einzugehen ohne einen Ertrag zu erwarten - Eine
 dumme Entscheidung!
 
 Um dafür ein besseres Gespür zu erhalten wollen wir eine deutlich
-komplexere Domäne Modellieren und ein ganzes System mit Frontend sowie 
-technischer Anbindung erstellen um diesen Entscheidungsraum etwas besser 
+komplexere Domäne Modellieren und ein ganzes System mit Frontend sowie
+technischer Anbindung erstellen um diesen Entscheidungsraum etwas besser
 zu erforschen.

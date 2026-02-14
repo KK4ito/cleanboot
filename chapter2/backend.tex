@@ -1,11 +1,11 @@
 Nun haben wir das Handwerkszeug, um uns einer realistischeren Domäne
-zu widmen. Für diesen Kurs haben wir uns etwas ausgesucht, das auf den ersten 
+zu widmen. Für diesen Kurs haben wir uns etwas ausgesucht, das auf den ersten
 Blick sehr einfach aussieht, aber bei genauerer Betrachtung viele interessante
-Details zum Vorschein bringt. Vermutlich ist das bei den meisten 
+Details zum Vorschein bringt. Vermutlich ist das bei den meisten
 nicht-trivialen Domänen nicht anders.
 
-Wir wollen ein System bauen, um elektronische Bauteile zu verwalten, 
-katalogisieren und bestellen zu können. Später werden wir das Ganze 
+Wir wollen ein System bauen, um elektronische Bauteile zu verwalten,
+katalogisieren und bestellen zu können. Später werden wir das Ganze
 sogar in Design-Werkzeuge (EDA - \textit{Electronic Design Automation})
 integrieren und ein Web-Frontend dazu anbieten. Unsere Daten sollen dabei
 in einer relationalen Datenbank gespeichert werden. Eine klassische
@@ -15,8 +15,8 @@ Die Sachlage ist schnell erklärt. Entwickler elektronischer Baugruppen
 planen in ihren Designs elektronische Bauteile ein. Wir wollen diese
 Komponenten nennen. Das könnte z.B. ein Widerstand mit einem bestimmten Wert
 in einem bestimmten Gehäuse sein. Ganz konkret etwa ein 10k-Ohm-Widerstand in
-einem 0603-SMD-Package. Auf dieser Ebene ist das erst mal komplett abstrakt - 
-hunderte Hersteller würden einem dieses Bauteil liefern können und man 
+einem 0603-SMD-Package. Auf dieser Ebene ist das erst mal komplett abstrakt -
+hunderte Hersteller würden einem dieses Bauteil liefern können und man
 könnte diese über zahlreiche \textit{Distributoren} bestellen. Vielfach
 ist der konkrete Hersteller auch irrelevant - so lange das Bauteil den
 Spezifikationen genügt. Viele Betriebe führen daher eigene IPNs
@@ -26,12 +26,12 @@ ist dem Entwickler egal. Und genau das soll unser System abbilden.
 Es soll den Zusammenhang zwischen abstrakt/intern verwendeten Komponenten und
 tatsächlich bestellbaren Bauteilen herstellen und deren Metadaten verwalten.
 Am Schluss wollen wir dem System eine BOM (\textit{Bill of Material}) übergeben
-und daraus automatisch Bestellinformationen erzeugen können. Damit das 
+und daraus automatisch Bestellinformationen erzeugen können. Damit das
 halbwegs übersichtlich bleibt, sollen die Bauteile in Kategorien zusammengefasst
 werden. Jede Komponente gehört genau einer Kategorie an, und jede Komponente hat
-ein oder mehrere bestellbare Bauteile. Für alle Bauteile geltende 
+ein oder mehrere bestellbare Bauteile. Für alle Bauteile geltende
 Spezifikationen (vorerst \textit{Attribute} genannt) auf Ebene der Komponente,
-falls alle bestellbaren Bauteile dies gleichermassen erfüllen. Anderenfalls gibt 
+falls alle bestellbaren Bauteile dies gleichermassen erfüllen. Anderenfalls gibt
 es bauteilspezifische Attribute auf ebene der konkret bestellbaren Teile.
 Das klingt eigentlich übersichtlich und einfach, die meisten von euch werden
 bereits nach diesen paar Zeilen eine recht klare Vorstellung einer passenden
@@ -48,8 +48,8 @@ beschreiben können. Das wäre in unserer Domäne wohl das tatsächlich bestellb
 Bauteil.
 
 Wenn wir wieder fordern wollen, dass unsere Domänenelemente immutable sind,
-dann müssen wir unsere Felder wieder in einzelne Datentypen zerlegen. 
-In unserem Objekt müssen wir dann wieder nur noch prüfen, dass diese 
+dann müssen wir unsere Felder wieder in einzelne Datentypen zerlegen.
+In unserem Objekt müssen wir dann wieder nur noch prüfen, dass diese
 nicht null sind. So sähe unser Record aus:
 
 \begin{listing}[H]
@@ -69,17 +69,17 @@ public record OrderableItem (
 \label{lst:recordOrderItemModel}
 \end{listing}
 
-Und es müssen auch nicht alles einzelne Werte sein, unsere Typen können 
+Und es müssen auch nicht alles einzelne Werte sein, unsere Typen können
 ihrerseits durchaus auch komposit sein. Unser \texttt{Price}-Typ z.B.
-Neben dem nummerischen Wert des Preises gehört auch die Angabe einer 
+Neben dem nummerischen Wert des Preises gehört auch die Angabe einer
 Währung fest zu diesem Typ. Eine blosse zahl macht hier keinen Sinn, da
-man elektronische Teile oft in ausländischen Währungen bezahlt. 
+man elektronische Teile oft in ausländischen Währungen bezahlt.
 Je nach Anforderungen würde man noch viel mehr Informationen
-zum Preis einfordern - z.B. ob mit dieser mit oder ohne Mehrwertsteuer 
+zum Preis einfordern - z.B. ob mit dieser mit oder ohne Mehrwertsteuer
 angegeben wurde etc. Der Distributor
-bräuchte dann evtl. noch Informationen zum Steuersatz, Verzollung, 
-Versandkostenpauschalen, etc. Das ist noch beliebig ausbaubar. 
-Aber lassen wir das aktuell noch bewusst simpel. Da wir uns ja nun darauf 
+bräuchte dann evtl. noch Informationen zum Steuersatz, Verzollung,
+Versandkostenpauschalen, etc. Das ist noch beliebig ausbaubar.
+Aber lassen wir das aktuell noch bewusst simpel. Da wir uns ja nun darauf
 verlassen können, dass alle FeldTypen
 immer nur valide Ausprägungen beinhalten, müssen wir nur noch dafür sorgen, dass
 uns nicht jemand einen Null-Wert setzt. Neben den Null-Checks gibt es noch
@@ -87,17 +87,17 @@ eine fachliche Überprüfung. Es kann nicht sein, dass das Order-Multiple gröss
 als die Mindestbestellmenge ist. Das wäre jetzt eine Konsistenzprüfung zwischen
 den Werten. Dann gibt es am Schluss noch das ``Problem'' mit den Listen-Typen (
 Gleiches gilt auch für Sets und Maps etc.) - so wie deklariert, wäre nur die
-Referenz auf die Liste immutable, aber noch nicht ihr Inhalt. Das darf natürlich 
+Referenz auf die Liste immutable, aber noch nicht ihr Inhalt. Das darf natürlich
 nicht sein und wir erzeugen uns daher auf jeden Fall eine Kopie der bestehenden
-Liste, die uns übergeben wurde, damit nicht etwa der Aufrufende noch eine 
-Referenz darauf halten kann, um die Liste im Nachhinein 
-(also nach Verlassen unseres Konstruktors) nochzu manipulieren. 
-In diesem Fall tolerieren wir sogar einen Null-Wert und 
+Liste, die uns übergeben wurde, damit nicht etwa der Aufrufende noch eine
+Referenz darauf halten kann, um die Liste im Nachhinein
+(also nach Verlassen unseres Konstruktors) nochzu manipulieren.
+In diesem Fall tolerieren wir sogar einen Null-Wert und
 ersetzen diesen sofort durch eine leere Liste. Die \texttt{copyOf}-Methode
-erzeugt uns übrigens eine read-only-Liste. Da nun sowohl die Referenz als auch die 
-Liste als auch die Elemente (weil es alles Domänen-Elemente sind) dieser Liste 
-selbst immutable sind, 
-ist der gesamte Objektbaum immutable. 
+erzeugt uns übrigens eine read-only-Liste. Da nun sowohl die Referenz als auch die
+Liste als auch die Elemente (weil es alles Domänen-Elemente sind) dieser Liste
+selbst immutable sind,
+ist der gesamte Objektbaum immutable.
 
 \begin{listing}[H]
 \begin{minted}{java}
@@ -134,7 +134,7 @@ public record OrderableItem(
                     "An OrderableItem must have a valid Price");
         if (attributes == null)
             attributes = List.of();
-        
+
         attributes = List.copyOf(attributes);
     }
 }
@@ -143,10 +143,10 @@ public record OrderableItem(
 \label{lst:recordValidatedOrderItemModel}
 \end{listing}
 
-\texttt{Enums} sind übrigends auch eine hervorragende Möglichkeit, das Modell 
+\texttt{Enums} sind übrigends auch eine hervorragende Möglichkeit, das Modell
 auf gültige
 Werte zu beschränken. Nehmen wir z.B. unsere \texttt{Currency}. Im einfachsten
-Fall ist das ebenfalls ein simples \texttt{enum}: 
+Fall ist das ebenfalls ein simples \texttt{enum}:
 
 \begin{listing}[H]
 \begin{minted}{java}
@@ -173,10 +173,10 @@ public record UnitPrice(
             throw new IllegalArgumentException(
                 "A Price must have a positive value");
         }
-       
+
         // We always want to have 4 decimal places in pricing information
         value = value.setScale(4, RoundingMode.HALF_UP);
-        
+
         if(value.compareTo(new BigDecimal("0.0001")) < 0) {
             throw new IllegalArgumentException(
                 "A single item price must be >= 0.0001 in any currency");
@@ -199,8 +199,8 @@ public record UnitPrice(
 \end{listing}
 
 Listing \ref{lst:priceRecord} zeigt den Price-Record mit einer Validierung
-des Wertebereichs und der Sicherstellung der geforderten Genauigkeit der 
-Preisangabe. 4 Nachkommastellen sind nötig, da für kleine Bauteile 
+des Wertebereichs und der Sicherstellung der geforderten Genauigkeit der
+Preisangabe. 4 Nachkommastellen sind nötig, da für kleine Bauteile
 (z.B. Widerstände) die Stückpreise oft weit unterhalb von einem Rappen liegen.
 Zu guter Letzt schauen wir uns noch die Validierung der ManufacturerPartNumber an.
 
@@ -210,7 +210,7 @@ public record ManufacturerPartNumber(
     String value
 ) {
     public ManufacturerPartNumber {
-        if(value == null) 
+        if(value == null)
             throw new IllegalArgumentException(
                 "A MPN must not have a null value");
         if(!value.matches("^[0-9a-zA-Z\\-_.:, ]+$"))
@@ -226,20 +226,20 @@ public record ManufacturerPartNumber(
 
 Nun wollen wir noch die Attribute in den Griff bekommen. Diese sind gleich in
 mehrerer Hinsicht interessant. Erstens müssen sie widerspruchsfrei sein, d.h.
-jedes Label darf in jeder Liste auf Ebene der \texttt{OrderableItem} 
+jedes Label darf in jeder Liste auf Ebene der \texttt{OrderableItem}
 und auch der \texttt{Componnet} nur einmal vorkommen. Alleine daran sehen wir,
-dass eine \texttt{java.util.Map} die bessere Datenstruktur scheint als eine 
-Liste - wenn wir \texttt{AttributeLabel} als \texttt{key} benutzen und 
+dass eine \texttt{java.util.Map} die bessere Datenstruktur scheint als eine
+Liste - wenn wir \texttt{AttributeLabel} als \texttt{key} benutzen und
 \texttt{AttributeValue} als \texttt{value} der Map, sind doppelte Einträge
 innerhalb einer Map nicht möglich. Lediglich zwischen den Maps müssen wir noch
 für Konsistenz sorgen. Wir können sogar noch präziser sein: Ein bestimmtes Label
-ist auf Ebene der \texttt{Component} gesetzt und gilt damit für alle 
+ist auf Ebene der \texttt{Component} gesetzt und gilt damit für alle
 \texttt{OrderableItem} - nun darf es in den Maps der Items nicht mehr vorkommen.
 
 Aber der Reihe nach. Es geht ja darum, physikalische Grössen in Form einer
 Spezifikation in diesen Attributen abzubilden - z.B. eine maximal zulässige
-Spannung oder Temperatur, die das Bauteil aushalten muss. Es geht also um 
-Messgrössen. Dabei wollen wir auch gleich hinterlegen, ob diese Grössen 
+Spannung oder Temperatur, die das Bauteil aushalten muss. Es geht also um
+Messgrössen. Dabei wollen wir auch gleich hinterlegen, ob diese Grössen
 negativ werden können. Listing \ref{lst:quantityEnum} zeigt die Umsetzung mit
 einem \texttt{enum}:
 
@@ -282,7 +282,7 @@ Hier zeigt sich auch nochmals, wie leistungsfähig \texttt{enums} in der Praxis
 sein können. Neben den Messgrössen benötigen wir noch Einheiten. Auch das ist
 nochmals ein \texttt{enum}. In diesem Fall sogar ein noch ausgefeilteres
 Vorgehen, da
-wir auch gleich noch Informationen zur Umrechnung beifügen wollen. 1000mA sind 
+wir auch gleich noch Informationen zur Umrechnung beifügen wollen. 1000mA sind
 z.B. 1A und 0°C entsprechen 273.15K. Jede Einheit wird dabei einer Messgrösse
 zugeordnet.
 
@@ -293,7 +293,7 @@ public enum Unit {
     VOLT(MeasuredQuantity.VOLTAGE, "V", BigDecimal.ONE, BigDecimal.ZERO),
     MILLIVOLT(MeasuredQuantity.VOLTAGE, "mV", new BigDecimal("0.001"), BigDecimal.ZERO),
     KILOVOLT(MeasuredQuantity.VOLTAGE, "kV", new BigDecimal("1000"), BigDecimal.ZERO),
-    
+
     ...
 
     KELVIN(MeasuredQuantity.TEMPERATURE, "K", BigDecimal.ONE, BigDecimal.ZERO),
@@ -304,7 +304,7 @@ public enum Unit {
     private final BigDecimal scaleToBase;
     private final BigDecimal offsetToBase;
 
-    Unit(MeasuredQuantity quantity, String symbol, 
+    Unit(MeasuredQuantity quantity, String symbol,
         BigDecimal scaleToBase, BigDecimal offsetToBase) {
             this.quantity = quantity;
             this.symbol = symbol;
@@ -338,8 +338,8 @@ Domäne absolut stabil bleiben (oder es hinnehmbar ist mit einem Update bis
 zum nächsten Release zu warten). Bei uns ist das bis hierhin gegeben - an der
 Physik ändert sich in diesem Bereich nicht mehr viel.
 
-Was jetzt noch fehlt sind unsere Labels. Nennen wir sie mal 
-\texttt{SpecifiedProperty}. Diesen Properties ordnen wir direkt unsere 
+Was jetzt noch fehlt sind unsere Labels. Nennen wir sie mal
+\texttt{SpecifiedProperty}. Diesen Properties ordnen wir direkt unsere
 \texttt{Quantities} zu, wie Listing \ref{lst:SpecifiedPropertyEnum} zeigt:
 
 \begin{listing}[H]
@@ -351,11 +351,11 @@ public enum SpecifiedProperty {
 
     SUPPLY_VOLTAGE_MIN(MeasuredQuantity.VOLTAGE),
     SUPPLY_VOLTAGE_MAX(MeasuredQuantity.VOLTAGE),
-    
+
     POWER_DISSIPATION_MAX(MeasuredQuantity.POWER),
 
     CLOCK_FREQUENCY_MAX(MeasuredQuantity.FREQUENCY);
-    
+
     ...
 
     private final MeasuredQuantity quantity;
@@ -379,9 +379,9 @@ wäre hingegen eine parametrische Suche (wie etwa ``gib mir alle Bauteil
 mit jeder eigenschaft in jenem Bereich'') einfacher umzusetzen.
 
 Nun können wir alles zusammenfügen und endlich unsere Attribute verwalten. Da es
-mehr als nur irgendwelche Attribute sind, wollen wir einen Typ 
+mehr als nur irgendwelche Attribute sind, wollen wir einen Typ
 \texttt{SpecificationItem} erstellen.
-Das implementieren wir mit einem record, der die Eigenschaft (samt Einheit), 
+Das implementieren wir mit einem record, der die Eigenschaft (samt Einheit),
 den eigentlichen Wert sowie die Messgrösse speichert. An diesem Punkt können
 (und müssen) wir wieder vollständig validieren. Dieses Tripplet darf weder
 null-Elemente beinhalten noch darf die Messgrösse mit der Eigenschaft
@@ -442,12 +442,12 @@ Component c = new Component(
                 SpecifiedProperty.OPERATING_TEMPERATURE_MAX,
                 new SpecificationItem(
                     SpecifiedProperty.OPERATING_TEMPERATURE_MAX,
-                    new BigDecimal(155), 
+                    new BigDecimal(155),
                     Unit.CELSIUS),
                 SpecifiedProperty.OPERATING_TEMPERATURE_MIN,
                 new SpecificationItem(
                     SpecifiedProperty.OPERATING_TEMPERATURE_MIN,
-                    new BigDecimal(-55), 
+                    new BigDecimal(-55),
                     Unit.CELSIUS)))),
     Map.of());
 
@@ -458,33 +458,33 @@ Component c = new Component(
 
 Auch ohne, das wir in die Implementierung schauen müssen ist, dieses Stück
 Code in sich lesbar und verständlich. Und wir können uns blind darauf verlassen,
-dass wir keine strukturellen Fehler gemacht haben, denn sonst wird das Objekt 
-erst gar nicht erzeugt. Wir wissen, dass alles vorhanden und entlang der 
+dass wir keine strukturellen Fehler gemacht haben, denn sonst wird das Objekt
+erst gar nicht erzeugt. Wir wissen, dass alles vorhanden und entlang der
 spezifizierten Regeln in sich konsistent ist.
 
 \section{Funktionales Domänenmodell - Unit testing}
 Beim Testen haben wir nun gleich zwei Vorteile. Ersten werden wir weniger Test
 brauchen, da der Aufgabenbereich des Domänen-Modells viel kleiner geworden ist.
 Wir können weder grossartig Konsistenzprobleme erzeugen noch kämen wir mit der
-Welt der Datenbanken oder anderer Schnittstellen in Berührung. Was die 
+Welt der Datenbanken oder anderer Schnittstellen in Berührung. Was die
 Validierung angeht könnten wir für alles und jedes einen Unit-Test schreiben
 aber viel bringen würde das nicht. Was nutzt es die Funktionalität einer
 if-then-throw Anweisung zu prüfen? Dass man wirklich alle Elemente des Records
-auf \texttt{null} prüft kann auch mittels Inspektion geprüft werden. Wenn man 
+auf \texttt{null} prüft kann auch mittels Inspektion geprüft werden. Wenn man
 da etwas übersieht, würde es einem wahrscheinlich auch beim Schreiben des Tests
 nicht auffallen - insbesondere wenn die gleiche Person den Code und den Test
 schreibt. Das muss man selbst entscheiden, und ist auch teils Geschmacksache,
 TDD-Puristen würden das sicher anders sehen. Damit niemand zu kurz kommt habe
 ich versucht möglichst vollständige Tests zu erzeugen.
 
-Bei komplexeren Validierungen scheinen Test hingegen wertvoller. Bei 
+Bei komplexeren Validierungen scheinen Test hingegen wertvoller. Bei
 Grössenvergleichen vertut man sich schnell mal mit der Reihenfolge im
-\texttt{compareTo} oder wundert sich, dass ein \\ \texttt{BigDecimal("10.00")} 
+\texttt{compareTo} oder wundert sich, dass ein \\ \texttt{BigDecimal("10.00")}
 nicht \texttt{equalTo} \texttt{BigDecimal("10")} ist aber \texttt{compareTo()}
-dennoch eine \texttt{0} liefert. 
+dennoch eine \texttt{0} liefert.
 Oder auch bei den String-Validierungen kann man sich schnell
-mit den Regexp irren. Das sollten wir daher auf jeden Fall testen. 
-Da wir keinerlei Abhängigkeiten zu irgendwelchen Elementen ausserhalb unseres 
+mit den Regexp irren. Das sollten wir daher auf jeden Fall testen.
+Da wir keinerlei Abhängigkeiten zu irgendwelchen Elementen ausserhalb unseres
 Domänenmodells haben und nur Standard-Datentypen benutzen ist praktisch nichts
 an Testinfrastruktur notwendig. Und es geht schnell. Auf meinem Laptop laufen
 alle 52 Tests für das Domänenmodell insgesamt in etwa einer Sekunde, inklusive
@@ -538,16 +538,16 @@ Funktionalität bereitzustellen.
 So lange wir rein funktional (mit puren Funktionen) unterwegs sind, verbietet
 sich I/O. Somit gibt es auch keine \texttt{load} oder \texttt{store} Funktionen.
 
-Aber alles was sich mit unserem Domänenmodell abbilden lässt geht wunderbar. 
+Aber alles was sich mit unserem Domänenmodell abbilden lässt geht wunderbar.
 Bisher hat sich under Datenmodell nur mit den Komponenten an und für sich
 beschäftigt. Wir werden noch etwas mehr benötigen, denn wir wollen mit unserem
 System ja ausgehend von einem Schaltplan (oder genauer einer Bill-of-Material)
 letztlich eine Bestellung erzeugen. Typischerweise möchte man bei einigen
 wenigen Distributoren (idealerweise nur bei einem) bestellen, nur hat nicht
 immer jeder Distributor alle gewünschten Teile im Angebot. Daher wollen
-wir uns als erstes Feature eine Funktion anschauen, die eine Liste von 
+wir uns als erstes Feature eine Funktion anschauen, die eine Liste von
 Komponenten + Mengenangaben nimmt und uns eine Liste
-an Bestellungen (für die einzelnen Distributoren) zurückgibt. Da alle 
+an Bestellungen (für die einzelnen Distributoren) zurückgibt. Da alle
 Komponenten mindestens ein OrderableItem besitzen muss das immer funktionieren.
 Zusätzlich wollen wir der Funktion noch einen preferred Supplier mitgeben.
 Der Einfachheit halber verzichten wir momentan auf sämtliche Optimierungen
@@ -637,14 +637,14 @@ public record OrderEntry(
 \label{lst:OrderRecords}
 \end{listing}
 
-Im letzten Listing (\ref{lst:OrderRecords})sieht man auch gut, wie man ein 
+Im letzten Listing (\ref{lst:OrderRecords}) sieht man auch gut, wie man ein
 Listen-Element eines immutable objects um einen Eintrag erweitert.
 Man tut das eben nicht sondern erzeugt ein neues, immutable object, das den
 neuen Eintrag additional beinhaltet. Das alte Objekt bleibt wie es ist.
 
 Wem das ungewohnt erscheint, der erinnere sich daran, wie er/sie
 seit jeher mit String umgegangen ist. Auch Strings sind in Java schon immer
-immutable gewesen. Darum gibt String.replace einen neuen String zurück und 
+immutable gewesen. Darum gibt String.replace einen neuen String zurück und
 mutiert den gegeben String eben genau nicht.
 
 Damit ist alles vorbereitet, damit wir unseren ersten Service schreiben können:
@@ -661,12 +661,12 @@ public class OrderService {
         Map<Distributor, Order> orderMap = new HashMap<>();
         for (BillOfMaterialEntry bomEntry : bom.lines()) {
             Component component = componentMap.get(bomEntry.ipn());
-            if (component == null) 
+            if (component == null)
                 throw new IllegalArgumentException(
                     "All BOM-IPNs must be present in the component map");
             /*  Since having at least one orderableItem is an invariant
                 we can search the list to find the preferred supplier.
-                If that is not present, we fall back to the first one 
+                If that is not present, we fall back to the first one
                 specified. */
             OrderableItem orderableItem = component.orderableItems().stream()
                     .filter(item -> item.distributor().equals(preferredDistributor))
@@ -691,8 +691,8 @@ public class OrderService {
 \label{lst:oserServicepure}
 \end{listing}
 
-Alles was wir in Listing \ref{lst:oserServicepure} machen ist schrittweise 
-durch die BOM zu iterieren und 
+Alles was wir in Listing \ref{lst:oserServicepure} machen ist schrittweise
+durch die BOM zu iterieren und
 Stück für Stück die Bestellungen zu befüllen, die wir uns in einer Map halten.
 Dadurch können wir elegant auch mit mehreren Distributoren gleichzeitig umgehen.
 Am Schluss geben wir nur noch die Inhalte der Map zurück und sind fertig.
@@ -711,7 +711,7 @@ ausschliesslich von den Datenstrukturen der Domain abhängig.
 Nachdem die Domäne an und für sich abgebildet ist können wir beginnen
 die Usecases abzubilden. Das geht in diesem (trotzdem noch immer)
 einfachen Fall ganz gut, in grösseren Projekten wird dies wohl eher
-ein iterativer Prozess. Für dieses System sind 6 Usecases vorgesehen - 
+ein iterativer Prozess. Für dieses System sind 6 Usecases vorgesehen -
 3 Stück für das Frontend, sowie 3 weitere für die Anbindung an das EDA
 System (Listing \ref{lst:labstackUseCases}):
 
@@ -726,7 +726,7 @@ public interface RetrieveComponentInfoUseCase {
 }
 
 public interface AddOrderableItemUseCase {
-    Component invokeUcAddItem(InternalPartNumber internalPartNumber, 
+    Component invokeUcAddItem(InternalPartNumber internalPartNumber,
         OrderableItem orderableItem);
 }
 
@@ -773,7 +773,7 @@ implementiert:
 }%
 
 Um diese Use Cases zu implementieren werden wir I/O benötigen. Dazu werden
-folgende Port-Implementierungen ausserhalb des Hexagons verlangt 
+folgende Port-Implementierungen ausserhalb des Hexagons verlangt
 (Listing \ref{lst:drivingPorts}):
 
 \begin{listing}[H]
@@ -804,7 +804,7 @@ nutzen - dieser soll ja \textit{pure} bleiben. Auf der Schicht aussenrum werden
 hingegen die Usecases implementiert. An diesem Punkt ist I/O unumgänglich.
 
 
-Schauen wir uns dazu exemplarisch die Implementierung 
+Schauen wir uns dazu exemplarisch die Implementierung
 des AddOrderableItem-Usecase an:
 \begin{listing}[H]
 \begin{minted}{java}
@@ -815,7 +815,7 @@ public class ComponentsUpdateService implements AddOrderableItemUseCase {
     private final LoggingAdapter logger;
 
     public ComponentsUpdateService(
-            RelationalComponentAdapter relationalComponentAdapter, 
+            RelationalComponentAdapter relationalComponentAdapter,
             LoggingAdapter logger) {
         this.relationalComponentAdapter = relationalComponentAdapter;
         this.logger = logger;
@@ -839,7 +839,7 @@ public class ComponentsUpdateService implements AddOrderableItemUseCase {
         // *** Shell: I/O ***
         // *******************
         relationalComponentAdapter.updateComponent(internalPartNumber, component);
-        logger.info("AddOrderableItemUseCase added: " + orderableItem.mpn() 
+        logger.info("AddOrderableItemUseCase added: " + orderableItem.mpn()
             + " to Component " + component.ipn() );
         return component;
     }
@@ -858,9 +858,9 @@ die Adapter (oder besser gesagt deren Interfaces). In der Mitte dann der
 seiteneffektfreie Domain-Code, der aus einer Komponente + neuer Bestelloption
 eine neue Komponente erzeugt.
 
-Wie schon im Trivialbeispiel sticht auch hier wieder die Lesbarkeit der 
+Wie schon im Trivialbeispiel sticht auch hier wieder die Lesbarkeit der
 Signatur der Klasse heraus -
-\textit{ComponentsUpdateService implements AddOrderableItemUseCase}. 
+\textit{ComponentsUpdateService implements AddOrderableItemUseCase}.
 Durch den strikten Umweg über die Ports bleiben wir auch auf dieser Ebene
 noch vollständig technologiefrei und testbar.
 
@@ -878,7 +878,7 @@ Hauptkomponente \texttt{ComponentEntity} anzuschauen:
 @NoArgsConstructor
 @Builder
 public class ComponentEntity {
-    
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -888,9 +888,9 @@ public class ComponentEntity {
     private String ipn;
 
     private String symbolRef;
-    
+
     private String footprintRef;
-   
+
     @Enumerated(EnumType.STRING)
     private Category category;
 
@@ -908,9 +908,9 @@ public class ComponentEntity {
 \end{listing}
 
 Im Vergleich zum Trivialbeispiel sind hier die Relationen zu anderen
-Entities hervorzuheben. Mit \texttt{@OneToMay} bringen wir eine 
-\textit{1:N}-Relation zum Ausdruck. Weiter fordern wir, dass 
-sowohl die \texttt{OrderableItemEntity}, als auch die 
+Entities hervorzuheben. Mit \texttt{@OneToMay} bringen wir eine
+\textit{1:N}-Relation zum Ausdruck. Weiter fordern wir, dass
+sowohl die \texttt{OrderableItemEntity}, als auch die
 \texttt{AttributeEntity} vollständig abhängige Entitäten sind,
 die sowohl bei Persist als z.B. auch bei Delete mit angelegt oder
 entfernt werden. Wir forder sogar, dass es keine nicht-zugeordneten
@@ -918,7 +918,7 @@ Entitäten von diesen beiden Typen geben darf. Enums können direkt
 aus dem Domänenmodell hinterlegt werden; wie in der Annotation
 deklariert, werden sie als Strings auf der Datenbank abgebildet.
 
-Um die Daten in der DB laden und speichern zu können, benötigen wir 
+Um die Daten in der DB laden und speichern zu können, benötigen wir
 wieder ein JPA-Repository. In diesem Fall kann es nicht leer bleiben:
 
 
@@ -950,10 +950,10 @@ Artefakt, das nichts mit der Domäne zu tun hat. Genau an solchen Beispielen
 sehen wir die konzeptuellen Vorteile eines Domänengetriebenen Ansatzes.
 So lassen wir überhaupt nicht zu, dass unsere Domänemodelle von
 technische Randbedingungen kontaminiert werden. Damit wir unsere Komponenten
-finden und nach Kategorien ordnen können. Das Interface zeigt hier beide 
+finden und nach Kategorien ordnen können. Das Interface zeigt hier beide
 Möglichkeiten Queries zu spezifizieren. Einmal über eine strikte
-Namenskonvention der Interfaces (nachzulesen in \cite{spring_2026_repo}), 
-einmal über die Angabe der Query in JPQL (Spezifikation unter 
+Namenskonvention der Interfaces (nachzulesen in \cite{spring_2026_repo}),
+einmal über die Angabe der Query in JPQL (Spezifikation unter
 \cite{oracle_2026}).
 
 Somit haben wir alles vorbereitet um unseren Persistenz-Adapter zu erstellen:
